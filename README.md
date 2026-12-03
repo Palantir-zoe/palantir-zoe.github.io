@@ -1,6 +1,6 @@
 # 泛科研学习笔记
 
-保留 Notion 导出网页的阅读排版，用 GitHub Pages 分享学习笔记。每节对应一篇文章，首页 `docs/index.html` 是文章目录；图片、公式字体等资源随网页一起保存。
+个人学术主页与科研学习笔记统一使用 GitHub Pages 发布。`docs/index.html` 是个人主页，Notes 栏目展示文章目录；`docs/notes.html` 保留原来的完整笔记目录。每篇文章的原有路径、阅读排版、图片和公式资源均保留。
 
 - 仓库：<https://github.com/Palantir-zoe/palantir-zoe.github.io>
 - 公开网址：<https://palantir-zoe.github.io/>
@@ -45,7 +45,7 @@ python tools/import_html.py 'C:\笔记导出\新笔记.html' --slug probability-
 python tools/blog.py
 ```
 
-首页由 `tools/home-template.html` 生成，不要在 `docs/index.html` 中手写正文。再次导入某篇文章时，该篇正文会以新导出文件为准。MIT 讲义系列文章会自动补充对应章节的参考文献；其他文章请在正文中维护自己的参考文献。
+个人主页由 `tools/academic-home-template.html` 生成，原有详细笔记目录由 `tools/home-template.html` 生成；两者均使用 `docs/posts.json`。不要直接手写自动生成的 `docs/index.html` 或 `docs/notes.html`。修改个人介绍、论文或其他主页内容时，请编辑 `tools/academic-home-template.html`，然后运行 `python tools/blog.py`。更新公开 CV 时，替换 `docs/assets/Pingping_Yin_CV.pdf`。再次导入某篇文章时，该篇正文会以新导出文件为准。MIT 讲义系列文章会自动补充对应章节的参考文献；其他文章请在正文中维护自己的参考文献。
 
 ## 本地预览
 

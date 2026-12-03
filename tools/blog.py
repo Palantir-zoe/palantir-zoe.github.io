@@ -71,13 +71,36 @@ def render_post_list(posts):
     return ''.join(sections)
 
 
+def render_academic_notes(posts, base=""):
+    collections = (
+        ("flow-diffusion", "Flow Matching & Diffusion Models"),
+    )
+    groups = []
+    for key, heading in collections:
+        entries = []
+        for post in posts:
+            if post.get("collection", "flow-diffusion") != key or post["slug"] in (
+                "introduction", "guidance", "discrete-diffusion-models", "vae-additional-perspectives"
+            ):
+                continue
+            entries.append(
+                '<li><a href="' + escape(base + 'posts/' + post["slug"] + '/') + '">'
+                + escape(post["title"]) + '</a><span class="notes-meta">'
+                + escape(post["section"]) + '</span></li>'
+            )
+        if entries:
+            groups.append('<h2 class="section-title">' + escape(heading)
+                          + '</h2><ul class="notes-list">' + ''.join(entries) + '</ul>')
+    return ''.join(groups)
+
+
 def navigation(posts, index):
     links = []
     if index:
         previous = posts[index - 1]
         links.append('<a rel="prev" href="../' + previous["slug"] + '/">上一篇：'
                      + escape(previous["title"]) + '</a>')
-    links.append('<a href="../../">返回文章目录</a>')
+    links.append('<a href="../../#notes">返回文章目录</a>')
     if index + 1 < len(posts):
         following = posts[index + 1]
         links.append('<a rel="next" href="../' + following["slug"] + '/">下一篇：'
@@ -102,7 +125,7 @@ def with_site_branding(html, title):
                          html, count=1, flags=re.I | re.S)
     if not count:
         html = re.sub(r'</head>', lambda _: title_tag + '</head>', html, count=1, flags=re.I)
-    nav = '<nav class="site-nav" aria-label="网站导航"><a href="../../">← ' + escape(SITE_TITLE) + '</a></nav>'
+    nav = '<nav class="site-nav" aria-label="网站导航"><a href="../../#notes">← ' + escape(SITE_TITLE) + '</a></nav>'
     if SITE_NAV.search(html):
         return SITE_NAV.sub(lambda _: nav, html, count=1)
     html, count = re.subn(r'<article\b[^>]*>', lambda match: match.group(0) + nav,
@@ -119,6 +142,12 @@ def rebuild_site(root=ROOT):
     template = (root / "tools/home-template.html").read_text(encoding="utf-8")
     if template.count("{{POST_LIST}}") != 1:
         raise ValueError("Home template must contain exactly one {{POST_LIST}} placeholder")
+    academic_template = (root / "tools/academic-home-template.html").read_text(encoding="utf-8")
+    if academic_template.count("{{POST_LIST}}") != 1:
+        raise ValueError("Academic home template must contain exactly one {{POST_LIST}} placeholder")
+    archive_marker = '</header><div class="page-body">'
+    if template.count(archive_marker) != 1:
+        raise ValueError("Notes archive template has an unexpected layout")
     updates = []
     for index, post in enumerate(posts):
         page = root / "docs/posts" / post["slug"] / "index.html"
@@ -127,8 +156,15 @@ def rebuild_site(root=ROOT):
     # Validate every article before writing any generated page.
     for page, html in updates:
         page.write_text(html, encoding="utf-8", newline="\n")
+    archive = template.replace("{{POST_LIST}}", render_post_list(posts))
+    archive = archive.replace(
+        archive_marker,
+        '</header><p class="page-description"><a href="./#notes">← Pingping Yin — Academic Homepage</a></p><div class="page-body">',
+        1,
+    )
+    (root / "docs/notes.html").write_text(archive, encoding="utf-8", newline="\n")
     (root / "docs/index.html").write_text(
-        template.replace("{{POST_LIST}}", render_post_list(posts)), encoding="utf-8", newline="\n"
+        academic_template.replace("{{POST_LIST}}", render_academic_notes(posts)), encoding="utf-8", newline="\n"
     )
     return len(posts)
 

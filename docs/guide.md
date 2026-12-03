@@ -1,6 +1,6 @@
 ﻿# 更新学习笔记网页
 
-网站首页是文章目录，每节有独立网址，保留 Notion 导出网页的排版。图片、公式样式及字体随网页一起发布。
+网站首页是个人学术主页，Notes 栏目和 `notes.html` 均提供文章目录。每节保留原有独立网址以及 Notion 导出网页的排版。图片、公式样式及字体随网页一起发布。
 
 | 文章 | 正文文件 | 公开网址 |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ python tools/import_html.py 'C:\笔记导出\新笔记.html' --slug probability-
 python tools/blog.py
 ```
 
-这会重建首页和上一篇／下一篇链接。首页样式结构在 `tools/home-template.html`，不要将正文写进自动生成的 `docs/index.html`。共享的文章导航样式在 `docs/assets/blog.css`。
+这会重建个人主页的 Notes 栏目、独立的完整笔记目录以及上一篇／下一篇链接。个人主页模板为 `tools/academic-home-template.html`，详细笔记目录模板为 `tools/home-template.html`。不要直接编辑自动生成的 `docs/index.html` 或 `docs/notes.html`。共享的文章导航样式在 `docs/assets/blog.css`。
 
 ## 本地检查
 
